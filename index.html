@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eu Sou a Lenda: Rua Cimarron</title>
+<style>
+:root{--bg:#1d1528;--bg2:#2a1f3d;--ink:#efe6cf;--dim:#a99bb8;--sun:#f0a53a;--rust:#a8402f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#efe6cf;--bg2:#e2d3b3;--ink:#2a1f3d;--dim:#5b4a6e;--sun:#8a3a2a}}
+:root[data-theme="dark"]{--bg:#1d1528;--bg2:#2a1f3d;--ink:#efe6cf;--dim:#a99bb8;--sun:#f0a53a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:980px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+h1,h2,h3{line-height:1.15;margin:0 0 14px}
+h1{font-size:clamp(40px,8vw,84px)}
+h2{font-size:clamp(28px,5vw,44px)}
+h3{font-size:22px;color:var(--sun)}
+p{margin:0 0 14px}
+.hero{padding:88px 0 40px}
+.tag{color:var(--dim);font-family:"Courier New",monospace;font-size:15px}
+.btn{display:inline-block;background:var(--sun);color:#1d1528;font-weight:700;padding:12px 26px;border-radius:8px;text-decoration:none;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:var(--bg2);border-left:6px solid var(--sun);padding:18px 22px}
+.card p{font-size:16px;margin:0}
+iframe{width:100%;aspect-ratio:5/3;border:2px solid var(--dim);background:#000}
+.keys{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{padding:10px 14px;text-align:left;border-bottom:1px solid var(--dim);font-size:16px}
+footer{padding:32px 0 48px;color:var(--dim);font-size:14px;border-top:1px solid var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<p class="tag">Jogo de sobrevivência · baseado em Richard Matheson</p>
+<h1>Eu Sou a Lenda: Rua Cimarron</h1>
+<p>Los Angeles, 1976. Você é o último homem vivo. De dia, caça os que dormem. À noite, defende a casa e a própria mente.</p>
+<a class="btn" href="#jogo">Jogar agora</a>
+</section>
+<section id="jogo">
+<h2>Jogue no navegador</h2>
+<iframe id="game" src="jogo.html" title="Eu Sou a Lenda: Rua Cimarron" allow="autoplay"></iframe>
+</section>
+<section>
+<h2>Como jogar</h2>
+<div class="keys"><table>
+<tr><th>Tecla</th><th>Ação</th></tr>
+<tr><td>W A S D ou setas</td><td>Mover Neville</td></tr>
+<tr><td>E</td><td>Revistar casa, entrar em casa, reparar janela</td></tr>
+<tr><td>G · F</td><td>Pendurar alho · cravar estaca</td></tr>
+<tr><td>M</td><td>Ligar ou desligar a música</td></tr>
+<tr><td>C · V</td><td>Fabricar estaca · microscópio (em casa, de dia)</td></tr>
+<tr><td>Enter</td><td>Avançar textos</td></tr>
+</table></div>
+</section>
+<section>
+<h2>Mecânicas</h2>
+<div class="grid">
+<div class="card"><h3>Dia e noite</h3><p>75 segundos de sol para explorar, 55 de noite para resistir. Quem fica na rua ao anoitecer perde.</p></div>
+<div class="card"><h3>Casas e estacas</h3><p>Revistar casas rende alho, madeira e pistas, mas alguns vampiros dormem lá dentro.</p></div>
+<div class="card"><h3>Janelas</h3><p>Repare tábuas, pendure alho e cravar estaca em quem entrar.</p></div>
+<div class="card"><h3>Solidão</h3><p>Os gritos de Ben Cortman desgastam Neville. A música o acalma. Em 100, ele abre a porta.</p></div>
+<div class="card"><h3>Pesquisa</h3><p>Pistas viram lâminas de microscópio. Com duas lâminas, você descobre o bacilo.</p></div>
+</div>
+</section>
+<section>
+<h2>Sobre o projeto</h2>
+<p>O jogo adapta o romance <i>Eu Sou a Lenda</i> (1954), de Richard Matheson. O final acompanha o livro: no fim, o monstro é Neville.</p>
+<p>Game designer: Claude (IA). Apresentado por [seu nome], [disciplina], [universidade]. Todos os gráficos foram desenhados em código.</p>
+</section>
+<footer>Eu Sou a Lenda: Rua Cimarron · projeto acadêmico, 2026</footer>
+</main>
+</body>
+</html>

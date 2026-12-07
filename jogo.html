@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eu Sou a Lenda: Rua Cimarron</title>
+<style>
+:root{--bg:#1d1528;--ink:#efe6cf;--dim:#a99bb8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e9dcc0;--ink:#2a1f3d;--dim:#5b4a6e}}
+:root[data-theme="dark"]{--bg:#1d1528;--ink:#efe6cf;--dim:#a99bb8}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}
+canvas{width:min(100%,960px);aspect-ratio:5/3;image-rendering:pixelated;background:#000;border:2px solid var(--dim)}
+p{margin:0;max-width:900px;text-align:center;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Jogo Eu Sou a Lenda"></canvas>
+<p>Mover: WASD ou setas · Interagir: E · Alho: G · Estaca: F · Música: M · Fabricar estacas: C · Microscópio: V · Confirmar: Enter</p>
+<script>
+const C=document.getElementById('c'),X=C.getContext('2d'),W=800,H=480;C.width=W;C.height=H;
+const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(x|0,y|0,w|0,h|0)};
+const T=(s,x,y,c='#efe6cf',z=16,a='left')=>{X.fillStyle=c;X.font=z+'px "Courier New",monospace';X.textAlign=a;X.fillText(s,x,y)};
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const K={};
+let AC;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+function tone(f,d,v,ty){try{AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let sc='title',S,D,N,P,story=[],si=0,over='',music=0,mt=0,last=0,flash=0;
+const INTRO=['Los Angeles, janeiro de 1976. Uma praga varreu o mundo e os mortos andam à noite.','Você é Robert Neville, o único que não adoeceu. De dia, caça os que dormem. À noite, defende a casa.','Mantenha as janelas fechadas, o alho fresco e a cabeça no lugar.'];
+function newGame(){S={day:1,garlic:4,wood:6,stakes:3,clues:0,res:0,kills:0};story=INTRO;si=0;sc='story';S.after='day'}
+function startDay(){sc='day';D={t:0,h:[],msg:'Procure suprimentos nas casas. O sol não espera.',mt:5};
+ const xs=[190,330,470,610];for(let r=0;r<2;r++)for(let c=0;c<4;c++)D.h.push({x:xs[c],y:r?250:50,w:100,h:80,s:0,v:Math.random()<.4});
+ P={x:85,y:395}}
+const WN=[{x:400,y:70,dx:0,dy:-1},{x:590,y:240,dx:1,dy:0},{x:400,y:410,dx:0,dy:1},{x:210,y:240,dx:-1,dy:0}];
+function startNight(){sc='night';N={t:0,w:WN.map((w,i)=>({...w,hp:100,g:0,b:0,i})),e:[],st:Math.max(0,N?N.st*.3:0),sh:rnd(8,12),msg:'A noite caiu. Segure as janelas até o amanhecer.',mt:5};P={x:400,y:240};music=0}
+function lose(m){sc='over';over=m;music=0}
+const nearHome=()=>P.x>20&&P.x<150&&P.y>340&&P.y<450;
+function say(o,m){o.msg=m;o.mt=4}
+function pressed(k){
+ if(sc==='title'&&k==='enter'){newGame();return}
+ if(sc==='over'&&k==='enter'){sc='title';return}
+ if(sc==='story'&&k==='enter'){si++;if(si>=story.length){if(S.after==='day')startDay();else sc='title'}return}
+ if(sc==='day'){
+  if(k==='e'){
+   if(nearHome()){startNight();return}
+   let b=null,bd=75;D.h.forEach(h=>{const d=Math.hypot(P.x-(h.x+50),P.y-(h.y+40));if(d<bd&&!h.s){b=h;bd=d}});
+   if(!b){say(D,'Nada por perto para revistar.');return}
+   if(b.v){if(S.stakes<1){say(D,'Há um dormente aqui, mas você está sem estacas.');return}S.stakes--;S.kills++;b.v=0;tone(110,.3,.12,'square');say(D,'Você cravou a estaca. Um a menos para a noite.')}
+   b.s=1;const g=Math.floor(rnd(0,3)),w=Math.floor(rnd(0,3));S.garlic+=g;S.wood+=w;
+   let m='Encontrou '+g+' alho e '+w+' madeira.';if(Math.random()<.35){S.clues++;m+=' E um livro de biologia: +1 pista.'}say(D,m)}
+  if(k==='c'&&nearHome()){if(S.wood>=2){S.wood-=2;S.stakes++;say(D,'Você afiou uma estaca no esmeril.')}else say(D,'Precisa de 2 madeiras para uma estaca.')}
+  if(k==='v'&&nearHome()){if(S.clues>=2){S.clues-=2;S.res++;say(D,S.res>=2?'No microscópio, o bacilo aparece. Os vampiros eram doença.':'Você prepara lâminas. Algo se mexe no sangue...')}else say(D,'Precisa de 2 pistas para estudar ao microscópio.')}
+ }
+ if(sc==='night'){
+  const near=()=>{let b=null,bd=60;N.w.forEach(w=>{const d=Math.hypot(P.x-(w.x-w.dx*30),P.y-(w.y-w.dy*30));if(d<bd){b=w;bd=d}});return b};
+  if(k==='e'){const w=near();if(!w)return;if(S.wood<1){say(N,'Sem madeira.');return}S.wood--;w.hp=Math.min(100,w.hp+45);if(w.b){w.b=0}tone(180,.1,.09,'square')}
+  if(k==='g'){const w=near();if(!w)return;if(S.garlic<1){say(N,'Sem alho.');return}S.garlic--;w.g=100;tone(520,.12,.05)}
+  if(k==='f'){let b=-1,bd=55;N.e.forEach((e,i)=>{const d=Math.hypot(P.x-e.x,P.y-e.y);if(d<bd){b=i;bd=d}});if(b<0){return}if(S.stakes<1){say(N,'Sem estacas!');return}S.stakes--;S.kills++;N.e.splice(b,1);tone(100,.3,.13,'square')}
+  if(k==='m'){music=!music}
+ }
+}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!K[k])pressed(k);K[k]=1});
+addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+const mv=()=>({x:(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),y:(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0)});
+function man(x,y){R(x-6,y-16,12,4,'#d9b24c');R(x-6,y-12,12,7,'#e8c9a0');R(x-7,y-5,14,14,'#4a6a9c');R(x-6,y+9,5,6,'#3a3248');R(x+1,y+9,5,6,'#3a3248')}
+function ghoul(x,y){R(x-6,y-14,12,10,'#b9c4c0');R(x-4,y-11,3,3,'#1a1018');R(x+1,y-11,3,3,'#1a1018');R(x-7,y-4,14,14,'#6b7a78');R(x-6,y+10,5,6,'#55605e');R(x+1,y+10,5,6,'#55605e')}
+function bar(x,y,w,v,c,l){R(x,y,w,8,'#00000066');R(x,y,w*clamp(v,0,1),8,c);if(l)T(l,x,y-3,'#efe6cf',11)}
+function wrap(s,x,y,mw,lh){let line='';s.split(' ').forEach(w=>{if((line+w).length*10>mw){T(line,x,y,'#efe6cf',17,'center');y+=lh;line=''}line+=w+' '});T(line,x,y,'#efe6cf',17,'center')}
+function update(dt){
+ if(sc==='day'){
+  const m=mv(),l=Math.hypot(m.x,m.y)||1;P.x=clamp(P.x+m.x/l*125*dt,12,W-12);P.y=clamp(P.y+m.y/l*125*dt,50,H-18);
+  D.t+=dt/75;D.mt-=dt;
+  if(D.t>=1){if(nearHome())startNight();else lose('O sol se pôs e você ainda estava na rua. A noite o encontrou.')}
+ }
+ if(sc==='night'){
+  const m=mv(),l=Math.hypot(m.x,m.y)||1;P.x=clamp(P.x+m.x/l*115*dt,228,572);P.y=clamp(P.y+m.y/l*115*dt,92,392);
+  N.t+=dt;N.mt-=dt;const f=1+(S.day-1)*.45;
+  N.w.forEach((w,i)=>{const L=.5+.5*Math.sin(N.t*.35+i*1.9);w.L=L;w.g=Math.max(0,w.g-3*dt);
+   if(w.hp>0){w.hp-=2.2*L*f*(1-w.g/130)*dt;if(w.hp<=0){w.hp=0;w.b=1;N.e.push({x:w.x-w.dx*20,y:w.y-w.dy*20});flash=.6;say(N,'Uma janela cedeu! Use F para cravar a estaca.')}}});
+  N.e.forEach(e=>{const a=Math.atan2(P.y-e.y,P.x-e.x);e.x+=Math.cos(a)*38*dt;e.y+=Math.sin(a)*38*dt;if(Math.hypot(P.x-e.x,P.y-e.y)<14)lose('Um deles alcançou você dentro de casa.')});
+  N.st+=.9*dt;N.sh-=dt;
+  if(N.sh<=0){N.sh=rnd(9,14);N.st+=music?6:14;say(N,'“Sai de casa, Neville!” Ben Cortman grita lá fora.');tone(70,.5,.1,'sawtooth')}
+  if(music){N.st-=3.2*dt;mt-=dt;if(mt<=0){mt=.42;tone([196,233,262,196,175,233,196,147][Math.floor(N.t/.42)%8],.4,.05)}}
+  if(N.st>=100)lose('A solidão venceu: você abriu a porta para o barulho.');
+  if(N.t>=55&&sc==='night'){S.day++;if(S.day>3){story=['Junho de 1978. Uma mulher aparece à luz do dia. Chama-se Ruth.'].concat(S.res>=2?['Você já sabia do bacilo, mas nenhuma lâmina explica a solidão.']:[],['Neville colhe o sangue dela. Ela o nocauteia, foge e deixa um bilhete.','Os infectados vivos construíram uma nova sociedade. Para eles, o monstro agora é Neville, que matava os que dormiam.','Ruth lhe entrega pílulas. Pela janela da cela, ele vê o medo nos rostos e compreende.','Eu sou a lenda.']);si=0;S.after='end';sc='story'}else{N.st=N.st;startDay()}}
+ }
+ flash=Math.max(0,flash-dt);
+}
+function draw(){
+ if(sc==='title'){R(0,0,W,H,'#1d1528');R(0,330,W,150,'#3a2f35');R(560,40,90,90,'#f0a53a');R(120,200,160,130,'#7a3b2e');R(105,185,190,25,'#5a2a22');
+  T('EU SOU A LENDA',W/2,120,'#efe6cf',48,'center');T('Rua Cimarron, 1976',W/2,160,'#a99bb8',20,'center');T('Pressione Enter para começar',W/2,420,'#f0a53a',18,'center');man(400,300);ghoul(480,300);ghoul(520,306);return}
+ if(sc==='story'){R(0,0,W,H,'#120d1a');wrap(story[si],W/2,200,640,28);T('Enter',W-30,H-20,'#a99bb8',14,'right');return}
+ if(sc==='over'){R(0,0,W,H,'#2a0f12');T('FIM DE JOGO',W/2,190,'#efe6cf',34,'center');wrap(over,W/2,240,640,26);T('Enter para voltar ao início',W/2,400,'#f0a53a',16,'center');return}
+ if(sc==='day'){const t=D.t,r=Math.round(240-170*t),g=Math.round(165-120*t),b=Math.round(80+40*t);R(0,0,W,H,'rgb('+r+','+g+','+b+')');
+  R(0,0,W,40,'#00000055');R(0,150,W,90,'#4a3d3f');R(0,340-0,W,10,'#4a3d3f');
+  for(let x=0;x<W;x+=60)R(x,192,30,4,'#d9c48a');
+  D.h.forEach(h=>{R(h.x,h.y,h.w,h.h,h.s?'#5a3a32':'#8a4a3a');R(h.x-4,h.y-6,h.w+8,10,'#4a2a24');R(h.x+h.w/2-8,h.y+h.h-24,16,24,'#2a1a1a');if(!h.s)T('?',h.x+h.w/2,h.y+34,'#efe6cf',22,'center')});
+  R(20,340,130,110,'#8a6a4a');R(10,332,150,12,'#5a3a2a');R(70,410,24,40,'#2a1a1a');T('CASA',85,365,'#efe6cf',14,'center');
+  for(let i=0;i<5;i++)R(28+i*24,350,8,8,'#e9e2c8');
+  const sx=40+t*720;X.fillStyle='#ffd27a';X.beginPath();X.arc(sx,20,12,0,7);X.fill();
+  man(P.x,P.y);
+  T('Dia '+S.day+'/3   Alho '+S.garlic+'   Madeira '+S.wood+'   Estacas '+S.stakes+'   Pistas '+S.clues+'   Mortos '+S.kills,10,60,'#efe6cf',14);
+  bar(W-190,52,170,1-t,'#ffd27a','Luz do sol');
+  if(nearHome())T('E: entrar e esperar a noite · C: fabricar estaca · V: microscópio',W/2,H-12,'#efe6cf',14,'center');
+  if(D.mt>0)T(D.msg,W/2,28,'#efe6cf',14,'center');return}
+ if(sc==='night'){R(0,0,W,H,'#120d1a');R(210,70,380,340,'#3b2a2e');R(214,74,372,332,'#4a3a32');
+  N.w.forEach(w=>{const n=Math.ceil(w.L*3);for(let i=0;i<n;i++){const ox=w.x+w.dx*(34+i*20)+(w.dy?(i-1)*24:0),oy=w.y+w.dy*(34+i*20)+(w.dx?(i-1)*24:0);ghoul(ox,oy)}
+   const hor=w.dy!==0;R(hor?w.x-40:w.x-4,hor?w.y-4:w.y-40,hor?80:8,hor?8:80,w.b?'#a8402f':'#9a7a46');if(w.g>0)for(let k=-1;k<=1;k++)R(hor?w.x+k*24-3:w.x-3,hor?w.y-3:w.y+k*24-3,6,6,'#e9e2c8');
+   const ix=w.x-w.dx*34,iy=w.y-w.dy*34+(w.dy>0?-8:w.dy<0?8:0);bar(ix-30,iy-4,60,w.hp/100,w.hp>40?'#6aa86a':'#c0503a');bar(ix-30,iy+8,60,w.g/100,'#e9e2c8')});
+  N.e.forEach(e=>ghoul(e.x,e.y));man(P.x,P.y);
+  T('Noite '+S.day+'/3   Alho '+S.garlic+'   Madeira '+S.wood+'   Estacas '+S.stakes,10,24,'#efe6cf',14);
+  bar(W-190,16,170,N.st/100,'#a8402f','Solidão');bar(10,H-18,W-20,N.t/55,'#f0a53a','Amanhecer');
+  if(music)T('♪ Música tocando',W/2,56,'#a99bb8',14,'center');
+  if(N.mt>0)T(N.msg,W/2,44,'#efe6cf',14,'center');
+  if(flash>0){X.fillStyle='rgba(168,64,47,'+flash*.4+')';X.fillRect(0,0,W,H)}}
+}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(sc==='day'||sc==='night')update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
